@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFEER ERP - Integrated System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --odoo-purple: #714B67;
+            --odoo-secondary: #00A09D;
+            --sidebar-bg: #212529;
+            --light-bg: #f0f2f5;
+            --text-main: #4c4c4c;
+            --white: #ffffff;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--white);
+            background: var(--odoo-purple);
+            text-align: center;
+        }
+
+        .nav-container { flex-grow: 1; overflow-y: auto; }
+
+        .nav-group-title {
+            padding: 15px 20px 5px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #747d8c;
+            letter-spacing: 1px;
+        }
+
+        .nav-item-wrapper { display: flex; flex-direction: column; width: 100%; }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #ced4da;
+            font-size: 14px;
+            border-right: 4px solid transparent;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover { background-color: rgba(255,255,255,0.05); color: var(--white); }
+        .nav-item.active { background-color: rgba(255,255,255,0.1); color: var(--white); border-right-color: var(--odoo-secondary); }
+
+        .sub-menu {
+            max-height: 0;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            transition: max-height 0.3s ease-out;
+        }
+
+        .sub-menu.open { max-height: 2000px; }
+
+        .sub-nav-item {
+            padding: 10px 40px 10px 20px;
+            font-size: 13px;
+            color: #adb5bd;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sub-nav-item:hover { color: var(--odoo-secondary); }
+
+        .chevron { transition: transform 0.3s; font-size: 10px; opacity: 0.5; }
+        .rotate { transform: rotate(180deg); }
+
+        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; }
+        .top-navbar {
+            height: 60px; background: var(--white);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 25px; border-bottom: 1px solid var(--border-color);
+        }
+        .breadcrumb { font-size: 18px; font-weight: 500; color: var(--odoo-purple); }
+        .content-area { padding: 25px; overflow-y: auto; flex-grow: 1; }
+        .odoo-card { background: var(--white); padding: 20px; border-radius: 4px; border: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">SAFEER <span style="color: var(--odoo-secondary);">ERP</span></div>
+        <div class="nav-container">
+            
+            <div class="nav-group-title">النظام الأساسي</div>
+            <div class="nav-item-wrapper">
+                <div class="nav-item active" onclick="loadModule('لوحة التحكم', this)">
+                    <span><i class="fas fa-th-large" style="width:20px"></i> لوحة التحكم</span>
+                </div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('ملف', this)">
+                    <span><i class="fas fa-folder-open" style="width:20px"></i> ملف</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-group-title">العمليات التشغيلية</div>
+            
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('المخازن', this)">
+                    <span><i class="fas fa-boxes-stacked" style="width:20px"></i> المخازن</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('التصنيع والإنتاج', this)">
+                    <span><i class="fas fa-industry" style="width:20px"></i> التصنيع والإنتاج</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('العملاء والموردين', this)">
+                    <span><i class="fas fa-users-rectangle" style="width:20px"></i> العملاء والموردين</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-group-title">الدورة المستندية</div>
+            
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('المبيعات', this)">
+                    <span><i class="fas fa-hand-holding-dollar" style="width:20px"></i> المبيعات</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('المشتريات', this)">
+                    <span><i class="fas fa-cart-shopping" style="width:20px"></i> المشتريات</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('الحسابات', this)">
+                    <span><i class="fas fa-file-invoice-dollar" style="width:20px"></i> الحسابات</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-group-title">الإدارة والخدمات</div>
+            
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('الموارد البشرية', this)">
+                    <span><i class="fas fa-user-tie" style="width:20px"></i> الموارد البشرية</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('المأموريات', this)">
+                    <span><i class="fas fa-route" style="width:20px"></i> المأموريات</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('مراكز الخدمة', this)">
+                    <span><i class="fas fa-screwdriver-wrench" style="width:20px"></i> مراكز الخدمة</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-group-title">الذكاء والضبط</div>
+            
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('التحليل البياني', this)">
+                    <span><i class="fas fa-chart-pie" style="width:20px"></i> التحليل البياني</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('أدوات ومساعدة', this)">
+                    <span><i class="fas fa-dice-d6" style="width:20px"></i> أدوات ومساعدة</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu"></div>
+            </div>
+
+            <div class="nav-item-wrapper">
+                <div class="nav-item" onclick="toggleAccordion(this); loadModule('الضبط والإعدادات', this)">
+                    <span><i class="fas fa-gear" style="width:20px"></i> الضبط والإعدادات</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </div>
+                <div class="sub-menu">
+                    <div class="nav-item-wrapper">
+                        <div class="sub-nav-item" onclick="toggleAccordion(this)">
+                            <span>إدارة المستخدمين</span>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </div>
+                        <div class="sub-menu">
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('إضافة مستخدم جديد')">إضافة مستخدم جديد</span>
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('تعديل بيانات مستخدم')">تعديل بيانات مستخدم</span>
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('قائمة المستخدمين')">قائمة المستخدمين</span>
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('سجل الدخول والخروج')">سجل الدخول والخروج</span>
+                        </div>
+                    </div>
+
+                    <div class="nav-item-wrapper">
+                        <div class="sub-nav-item" onclick="toggleAccordion(this)">
+                            <span>الأدوار الوظيفية</span>
+                            <i class="fas fa-chevron-down chevron"></i>
+                        </div>
+                        <div class="sub-menu">
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('إنشاء دور وظيفى جديد')">إنشاء دور وظيفى جديد</span>
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('تعديل دور وظيفى')">تعديل دور وظيفى</span>
+                            <span class="sub-nav-item" style="padding-right: 60px;" onclick="renderSub('قائمة الأدوار الوظيفية')">قائمة الأدوار الوظيفية</span>
+                        </div>
+                    </div>
+
+                    <span class="sub-nav-item" onclick="renderSub('إعدادات الأجهزة')">إعدادات الأجهزة</span>
+                    <span class="sub-nav-item" onclick="renderSub('إعدادات النظام')">إعدادات النظام</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="top-navbar">
+            <div class="breadcrumb" id="module-title">لوحة التحكم</div>
+            <div id="system-clock" style="color: #777; font-size: 13px;"></div>
+        </div>
+        <div class="content-area" id="main-canvas">
+            <div class="odoo-card"><h3>مرحباً بك في نظام سفير ERP</h3><p>اختر أحد المديولات للبدء.</p></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleAccordion(element) {
+            event.stopPropagation();
+            const subMenu = element.nextElementSibling;
+            const chevron = element.querySelector('.chevron');
+            
+            if (subMenu && subMenu.classList.contains('sub-menu')) {
+                const parent = element.parentElement.parentElement;
+                parent.querySelectorAll(':scope > .nav-item-wrapper > .sub-menu').forEach(m => {
+                    if (m !== subMenu) { 
+                        m.classList.remove('open'); 
+                        m.previousElementSibling.querySelector('.chevron')?.classList.remove('rotate'); 
+                    }
+                });
+                subMenu.classList.toggle('open');
+                chevron?.classList.toggle('rotate');
+            }
+        }
+
+        function loadModule(name, element) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('module-title').innerText = name;
+            document.getElementById('main-canvas').innerHTML = `<div class="odoo-card"><h3>مديول ${name}</h3><p>جاري تحميل البيانات...</p></div>`;
+        }
+
+        function renderSub(label) {
+            event.stopPropagation();
+            document.getElementById('module-title').innerText = label;
+            document.getElementById('main-canvas').innerHTML = `<div class="odoo-card"><h3>${label}</h3><p>أنت الآن في قسم ${label}.</p></div>`;
+        }
+
+        setInterval(() => { document.getElementById('system-clock').innerText = new Date().toLocaleString('ar-EG'); }, 1000);
+    </script>
+</body>
+</html>
